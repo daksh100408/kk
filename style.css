@@ -1,0 +1,708 @@
+/* =====================================================================
+   THE MUSEUM OF US — Stylesheet
+   Design tokens
+   ---------------------------------------------------------------------
+   Color:
+     --burgundy      #3B0F1A  deep walls / shadow
+     --walnut        #241811  wood, floors, deepest ground
+     --ivory         #F4EDE4  primary light surface
+     --warm-white    #FBF7F0  brightest highlight
+     --champagne     #D9C7A3  secondary warm surface
+     --rose          #C98F97  muted accent, soft romance
+     --gold          #B8935A  metal accents, frames, thread
+     --gold-bright   #E4C583  highlight gold (sparingly)
+     --ink           #1B1310  near-black text on light surfaces
+
+   Type:
+     --font-display  'Fraunces'            headlines, room titles
+     --font-plaque   'Cormorant Garamond'  museum labels, body copy, letters
+     --font-ui       'Jost'                navigation, chrome, captions
+   ===================================================================== */
+
+:root{
+  --burgundy: #3B0F1A;
+  --burgundy-deep: #260a12;
+  --walnut: #241811;
+  --ivory: #F4EDE4;
+  --warm-white: #FBF7F0;
+  --champagne: #D9C7A3;
+  --rose: #C98F97;
+  --gold: #B8935A;
+  --gold-bright: #E4C583;
+  --ink: #1B1310;
+
+  --font-display: 'Fraunces', serif;
+  --font-plaque: 'Cormorant Garamond', serif;
+  --font-ui: 'Jost', sans-serif;
+
+  --ease-glide: cubic-bezier(.65,0,.35,1);
+  --ease-soft: cubic-bezier(.22,.61,.36,1);
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+
+html, body{
+  margin:0; padding:0;
+  width:100%; height:100%;
+  background: var(--walnut);
+  color: var(--ivory);
+  font-family: var(--font-plaque);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+button{ font-family: inherit; cursor: pointer; }
+a{ color: inherit; }
+
+::selection{ background: var(--gold); color: var(--ink); }
+
+/* ===================== SCROLLABLE UNIT ===================== */
+/* The museum is not a scroll page — the world is a horizontal strip of
+   "rooms" translated by JS to simulate a walking camera. */
+
+#world{
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  will-change: transform;
+  transition: transform 1.35s var(--ease-glide);
+}
+
+.room{
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: inline-block;
+  vertical-align: top;
+  white-space: normal;
+  overflow: hidden;
+}
+
+#world{ white-space: nowrap; font-size: 0; } /* remove inline-block gaps */
+.room{ font-size: initial; }
+
+/* Backdrops: layered gradients standing in for museum walls/floor, unique per room */
+.room-backdrop{
+  position: absolute; inset: 0;
+  z-index: 0;
+}
+.wall-a{ background:
+  radial-gradient(ellipse at 30% 0%, rgba(185,147,90,0.10), transparent 55%),
+  linear-gradient(180deg, var(--burgundy) 0%, var(--burgundy-deep) 62%, var(--walnut) 100%);
+}
+.wall-b{ background:
+  radial-gradient(ellipse at 70% 10%, rgba(201,143,151,0.12), transparent 55%),
+  linear-gradient(180deg, #33121c 0%, var(--burgundy-deep) 60%, var(--walnut) 100%);
+}
+.wall-c{ background:
+  radial-gradient(ellipse at 50% 0%, rgba(228,197,131,0.08), transparent 60%),
+  linear-gradient(180deg, var(--burgundy-deep) 0%, #2c0f19 55%, var(--walnut) 100%);
+}
+.wall-d{ background:
+  radial-gradient(ellipse at 20% 20%, rgba(201,143,151,0.16), transparent 55%),
+  linear-gradient(180deg, #3a1420 0%, var(--burgundy-deep) 60%, var(--walnut) 100%);
+}
+.wall-e{ background:
+  radial-gradient(ellipse at 50% 20%, rgba(185,147,90,0.14), transparent 60%),
+  linear-gradient(180deg, var(--burgundy-deep) 0%, #200a10 60%, var(--walnut) 100%);
+}
+.wall-night{ background:
+  radial-gradient(ellipse at 50% 30%, rgba(244,237,228,0.05), transparent 60%),
+  linear-gradient(180deg, #150911 0%, #0d0710 55%, #0a0509 100%);
+}
+.wall-letter{ background:
+  radial-gradient(ellipse at 50% 25%, rgba(228,197,131,0.10), transparent 55%),
+  linear-gradient(180deg, #1c0d10 0%, var(--walnut) 60%, #150c08 100%);
+}
+.wall-secret{ background:
+  radial-gradient(ellipse at 50% 30%, rgba(228,197,131,0.16), transparent 55%),
+  linear-gradient(180deg, #180a10 0%, #120a0d 60%, #0c0709 100%);
+}
+
+/* floor shadow shared by every room for depth grounding */
+.room::after{
+  content:"";
+  position:absolute; left:0; right:0; bottom:0; height:22vh;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.55));
+  z-index: 1; pointer-events:none;
+}
+
+.room-inner{
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6vh 6vw;
+  text-align: center;
+}
+
+/* ===================== MUSEUM PLAQUES (room titles) ===================== */
+.gallery-plaque{
+  position: absolute;
+  top: 6.5vh; left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display:flex; align-items:center; gap: 0.9rem;
+  padding: 0.55rem 1.4rem;
+  background: linear-gradient(180deg, rgba(36,24,17,0.75), rgba(36,24,17,0.55));
+  border: 1px solid rgba(184,147,90,0.35);
+  border-radius: 2px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  backdrop-filter: blur(2px);
+}
+.plaque-number{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--gold-bright);
+  border-right: 1px solid rgba(184,147,90,0.4);
+  padding-right: 0.8rem;
+}
+.plaque-title{
+  font-family: var(--font-ui);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--champagne);
+}
+.plaque-playful .plaque-title{ color: var(--rose); }
+.plaque-night{ background: linear-gradient(180deg, rgba(10,6,10,0.75), rgba(10,6,10,0.5)); }
+.plaque-secret .plaque-title{ color: var(--gold-bright); }
+
+.room-intro{
+  max-width: 46ch;
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: var(--champagne);
+  font-style: italic;
+  margin: 0 0 3rem;
+}
+.room-intro.playful{ color: var(--rose); }
+.room-intro.night{ color: rgba(244,237,228,0.75); }
+.secret-intro{ color: var(--gold-bright); }
+
+/* ===================== FRAME PLACEHOLDERS ===================== */
+.frame-placeholder{
+  position: relative;
+  width: 220px; height: 160px;
+  background: linear-gradient(160deg, rgba(244,237,228,0.06), rgba(244,237,228,0.02));
+  border: 1px solid rgba(184,147,90,0.5);
+  outline: 1px solid rgba(184,147,90,0.15);
+  outline-offset: 6px;
+  border-radius: 2px;
+  display:flex; align-items:center; justify-content:center;
+  color: var(--champagne);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align:center;
+  padding: 1rem;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.4), inset 0 0 30px rgba(0,0,0,0.25);
+  transition: transform .5s var(--ease-soft), box-shadow .5s var(--ease-soft);
+}
+.frame-placeholder:hover{
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 26px 50px rgba(0,0,0,0.5), inset 0 0 30px rgba(0,0,0,0.25);
+}
+.frame-placeholder.small{ width: 170px; height: 130px; }
+.frame-placeholder .waveform{
+  position:absolute; bottom: 10px; left: 12px; right: 12px; height: 18px;
+  background: repeating-linear-gradient(90deg, rgba(184,147,90,0.6) 0 2px, transparent 2px 6px);
+  opacity: .6;
+}
+.frame-placeholder.final-message{ width: min(70vw, 420px); height: 180px; margin-top: 2.5rem; }
+
+/* ===================== SPOTLIGHT / DUST (global) ===================== */
+#dust-canvas{
+  position: fixed; inset:0; width:100%; height:100%;
+  z-index: 5; pointer-events:none; mix-blend-mode: screen; opacity: .55;
+}
+
+/* ===================== AUDIO TOGGLE ===================== */
+.audio-toggle{
+  position: fixed; top: 24px; right: 24px; z-index: 50;
+  display:flex; align-items:center; gap:.6rem;
+  background: rgba(36,24,17,0.55);
+  border: 1px solid rgba(184,147,90,0.4);
+  color: var(--champagne);
+  padding: .55rem 1rem;
+  border-radius: 30px;
+  font-family: var(--font-ui);
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(4px);
+  transition: all .4s var(--ease-soft);
+}
+.audio-toggle:hover{ background: rgba(184,147,90,0.18); color: var(--warm-white); }
+.audio-toggle.playing .audio-icon{ animation: pulse-note 1.6s ease-in-out infinite; }
+@keyframes pulse-note{ 0%,100%{opacity:.5;} 50%{opacity:1;} }
+
+/* ===================== GALLERY NAV ===================== */
+.gallery-nav{
+  position: fixed; right: 28px; top: 50%; transform: translateY(-50%);
+  z-index: 50;
+  opacity: 0; pointer-events: none;
+  transition: opacity .8s ease;
+}
+.gallery-nav.visible{ opacity: 1; pointer-events: auto; }
+.gallery-nav ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap: 14px; }
+.gallery-nav li{
+  display:flex; align-items:center; gap: 10px;
+  cursor:pointer; justify-content:flex-end;
+}
+.nav-dot{
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(244,237,228,0.3);
+  border: 1px solid rgba(184,147,90,0.5);
+  transition: all .35s var(--ease-soft);
+}
+.nav-label{
+  font-family: var(--font-ui); font-size: .68rem; letter-spacing: .06em;
+  color: rgba(244,237,228,0.55);
+  opacity: 0; transform: translateX(6px);
+  transition: all .35s var(--ease-soft);
+  white-space: nowrap;
+}
+.gallery-nav li:hover .nav-label{ opacity: 1; transform: translateX(0); }
+.gallery-nav li.active .nav-dot{ background: var(--gold-bright); box-shadow: 0 0 10px var(--gold-bright); transform: scale(1.3); }
+.gallery-nav li.active .nav-label{ opacity: 1; transform: translateX(0); color: var(--gold-bright); }
+
+/* ===================== NAV ARROWS ===================== */
+.nav-arrow{
+  position: fixed; top: 50%; transform: translateY(-50%);
+  z-index: 45;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(36,24,17,0.4);
+  border: 1px solid rgba(184,147,90,0.35);
+  color: var(--champagne);
+  font-size: 1.4rem;
+  display:flex; align-items:center; justify-content:center;
+  transition: all .35s var(--ease-soft);
+  backdrop-filter: blur(3px);
+}
+.nav-arrow:hover{ background: rgba(184,147,90,0.2); color: var(--warm-white); transform: translateY(-50%) scale(1.08); }
+.nav-arrow-prev{ left: 24px; }
+.nav-arrow-next{ right: 24px; }
+
+/* ===================== CAMERA TRANSITION VEIL ===================== */
+.camera-transition{
+  position: fixed; inset:0; z-index: 60;
+  background: var(--ink);
+  opacity: 0; pointer-events: none;
+  transition: opacity .55s ease;
+}
+.camera-transition.active{ opacity: .82; }
+
+/* ===================== OWL COUNTER ===================== */
+.owl-counter{
+  position: fixed; top: 24px; left: 24px; z-index: 50;
+  background: rgba(36,24,17,0.55);
+  border: 1px solid rgba(184,147,90,0.4);
+  color: var(--champagne);
+  padding: .5rem .9rem;
+  border-radius: 30px;
+  font-family: var(--font-ui);
+  font-size: .68rem;
+  letter-spacing: .06em;
+  backdrop-filter: blur(4px);
+}
+.owl-counter.pulse{ animation: owl-pulse .6s var(--ease-soft); }
+@keyframes owl-pulse{ 0%{transform:scale(1);} 40%{transform:scale(1.12);} 100%{transform:scale(1);} }
+
+/* ===================== EASTER EGGS: owl & cat ===================== */
+.owl-egg{
+  position: absolute; z-index: 4;
+  width: 34px; height: 34px;
+  background: none; border: none; padding: 0;
+  color: rgba(184,147,90,0.55);
+  opacity: 0.85;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.4));
+  transition: transform .3s var(--ease-soft), color .3s ease;
+}
+.owl-egg:hover{ transform: scale(1.15); color: var(--gold-bright); }
+.owl-egg.found{ color: var(--gold-bright); }
+.owl-svg{ width:100%; height:100%; }
+
+#room-entrance .owl-egg{ top: 14%; left: 18%; width: 30px; height: 30px; }
+#room-beginning .owl-egg{ top: 20%; right: 12%; }
+#room-reasons .owl-egg{ bottom: 16%; left: 8%; }
+#room-memories .owl-egg{ top: 12%; right: 20%; }
+#room-silly .owl-egg-silly{ bottom: 10%; right: 14%; }
+#room-dreams .owl-egg{ top: 60%; left: 10%; }
+#room-letter .owl-egg{ top: 22%; left: 14%; }
+
+.sleeping-cat{
+  position: absolute; z-index: 4;
+  width: 70px; height: 42px; color: rgba(90,60,45,0.85);
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.4));
+  cursor: pointer;
+}
+.sleeping-cat svg{ width:100%; height:100%; }
+.sleeping-cat .cat-tail{ transform-origin: 50px 26px; animation: tail-flick 4.5s ease-in-out infinite; }
+@keyframes tail-flick{ 0%,100%{ transform: rotate(0deg);} 50%{ transform: rotate(-6deg);} }
+.sleeping-cat.purring{ animation: cat-purr .4s ease-in-out 3; }
+@keyframes cat-purr{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-2px);} }
+
+#room-beginning .sleeping-cat{ bottom: 8%; left: 20%; }
+#room-memories .sleeping-cat{ bottom: 12%; right: 16%; }
+
+/* ===================== MOUSE PARALLAX LAYERS (generic) ===================== */
+.parallax-l1{ transition: transform .2s linear; }
+.parallax-l2{ transition: transform .3s linear; }
+
+/* =====================================================================
+   ENTRANCE / LANDING
+   ===================================================================== */
+#room-entrance{ background: var(--ink); }
+.spotlight-veil{
+  position:absolute; inset:0; z-index:1;
+  background: radial-gradient(circle at 50% 42%, rgba(228,197,131,0.14) 0%, rgba(0,0,0,0.2) 30%, #000 72%);
+  animation: spotlight-in 3s var(--ease-soft) forwards;
+  opacity: 0;
+}
+@keyframes spotlight-in{ from{opacity:0;} to{opacity:1;} }
+
+.entrance-particles{
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(244,237,228,.5), transparent),
+    radial-gradient(1px 1px at 60% 60%, rgba(244,237,228,.35), transparent),
+    radial-gradient(1px 1px at 80% 20%, rgba(244,237,228,.4), transparent),
+    radial-gradient(1px 1px at 35% 75%, rgba(244,237,228,.3), transparent),
+    radial-gradient(1px 1px at 50% 45%, rgba(244,237,228,.45), transparent);
+  opacity: 0;
+  animation: dust-drift 14s linear infinite, dust-fade-in 3s ease 1s forwards;
+}
+@keyframes dust-drift{ from{ transform: translateY(0);} to{ transform: translateY(-40px);} }
+@keyframes dust-fade-in{ to{ opacity: 1; } }
+
+.entrance-content{
+  position: relative; z-index: 3;
+  height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding: 4vh 6vw;
+  opacity: 0;
+  animation: content-reveal 1.8s var(--ease-soft) 1.6s forwards;
+}
+@keyframes content-reveal{ from{ opacity:0; transform: translateY(14px); } to{ opacity:1; transform:none; } }
+
+.eyebrow{
+  font-family: var(--font-ui); letter-spacing: .3em; text-transform: uppercase;
+  font-size: .68rem; color: var(--gold); margin: 0 0 1.4rem;
+}
+.museum-title{
+  font-family: var(--font-display); font-weight: 400; font-style: normal;
+  font-size: clamp(2.6rem, 7vw, 5.2rem);
+  line-height: 1.05; letter-spacing: .02em;
+  color: var(--warm-white);
+  margin: 0 0 1.2rem;
+  text-shadow: 0 0 40px rgba(228,197,131,0.25);
+}
+.curator-line{
+  font-family: var(--font-ui); font-size: .82rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--champagne); margin: 0 0 2.2rem;
+}
+.entrance-quote{
+  font-style: italic; font-size: 1.15rem; color: rgba(244,237,228,.75);
+  max-width: 42ch; margin: 0 0 3.5rem;
+}
+
+.museum-doors{
+  position: relative;
+  width: min(70vw, 340px); height: 210px;
+  margin-bottom: 2.4rem;
+  perspective: 1200px;
+}
+.door{
+  position:absolute; top:0; bottom:0; width:50%;
+  background: linear-gradient(180deg, #4a2a18, #2a1810);
+  border: 1px solid rgba(184,147,90,0.5);
+  transition: transform 1.6s var(--ease-glide);
+  transform-style: preserve-3d;
+}
+.door::before{
+  content:""; position:absolute; inset: 14px;
+  border: 1px solid rgba(184,147,90,0.3);
+}
+.door-left{ left:0; transform-origin: left center; border-top-left-radius: 60px; }
+.door-right{ right:0; transform-origin: right center; border-top-right-radius: 60px; }
+.door-handle{
+  position:absolute; top:50%; width:8px; height:26px; border-radius:4px;
+  background: var(--gold-bright); box-shadow: 0 0 8px rgba(228,197,131,.6);
+}
+.door-left .door-handle{ right: 14px; }
+.door-right .door-handle{ left: 14px; }
+.door-frame-glow{
+  position:absolute; inset: -6px; z-index:-1; border-radius: 60px 60px 0 0;
+  box-shadow: 0 0 60px 10px rgba(228,197,131,0.12);
+}
+.museum-doors.opening .door-left{ transform: rotateY(-108deg); }
+.museum-doors.opening .door-right{ transform: rotateY(108deg); }
+
+.begin-tour-btn{
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--champagne);
+  font-family: var(--font-ui);
+  letter-spacing: .18em; text-transform: uppercase;
+  font-size: .78rem;
+  padding: 1rem 2.4rem;
+  border-radius: 2px;
+  transition: all .5s var(--ease-soft);
+}
+.begin-tour-btn:hover{ background: var(--gold); color: var(--ink); box-shadow: 0 0 30px rgba(228,197,131,.35); }
+.begin-tour-btn:disabled{ opacity:.4; pointer-events:none; }
+
+/* =====================================================================
+   GALLERY I — TIMELINE
+   ===================================================================== */
+.timeline-room{ max-width: 1100px; }
+.timeline{
+  list-style:none; margin:0; padding:0;
+  display:flex; gap: 2.4rem; flex-wrap: wrap; justify-content:center;
+  position: relative;
+}
+.timeline-item{ display:flex; flex-direction:column; align-items:center; width: 210px; }
+.timeline-marker{
+  width:10px; height:10px; border-radius:50%; background: var(--gold-bright);
+  box-shadow: 0 0 12px rgba(228,197,131,.6); margin-bottom: 1rem;
+}
+.timeline-card{ display:flex; flex-direction:column; align-items:center; gap: .8rem; }
+.timeline-label{
+  font-family: var(--font-ui); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--gold);
+}
+.timeline-caption{ font-size: .92rem; color: rgba(244,237,228,.7); font-style: italic; margin:0; }
+
+/* =====================================================================
+   GALLERY II — REASONS
+   ===================================================================== */
+.reasons-room{ max-width: 1000px; }
+.reasons-grid{
+  display:grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem;
+  width: 100%;
+}
+.reason-frame{
+  background: linear-gradient(160deg, rgba(244,237,228,0.06), rgba(244,237,228,0.02));
+  border: 1px solid rgba(184,147,90,0.45);
+  outline: 1px solid rgba(184,147,90,0.12); outline-offset: 5px;
+  padding: 2rem 1.2rem;
+  display:flex; flex-direction:column; align-items:center; gap: .8rem;
+  color: var(--ivory);
+  transition: all .45s var(--ease-soft);
+  box-shadow: 0 14px 30px rgba(0,0,0,.35);
+}
+.reason-frame:hover{ transform: translateY(-6px); border-color: var(--gold-bright); box-shadow: 0 22px 44px rgba(0,0,0,.45); }
+.reason-number{ font-family: var(--font-display); font-style: italic; color: var(--gold-bright); font-size: 1.2rem; }
+.reason-title{ font-size: 1.02rem; }
+
+.reason-overlay, .star-overlay{
+  position: fixed; inset:0; z-index: 70;
+  background: rgba(10,6,7,0.82);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none;
+  transition: opacity .45s ease;
+}
+.reason-overlay.visible, .star-overlay.visible{ opacity:1; pointer-events:auto; }
+.reason-overlay-card, .star-overlay-card{
+  position: relative;
+  max-width: 480px; width: 88vw;
+  background: linear-gradient(160deg, #2c1b12, #1c110b);
+  border: 1px solid rgba(184,147,90,0.5);
+  padding: 2.6rem 2.2rem;
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5);
+  transform: scale(.94);
+  transition: transform .45s var(--ease-soft);
+}
+.reason-overlay.visible .reason-overlay-card,
+.star-overlay.visible .star-overlay-card{ transform: scale(1); }
+.reason-close{
+  position:absolute; top: 10px; right: 14px;
+  background:none; border:none; color: var(--champagne); font-size: 1.6rem;
+}
+.reason-overlay-number{ display:block; font-family: var(--font-display); font-style:italic; color: var(--gold-bright); font-size:1.6rem; margin-bottom: .6rem; }
+.reason-overlay-title{ font-family: var(--font-display); font-weight: 400; margin: 0 0 1rem; }
+.reason-overlay-text{ color: rgba(244,237,228,.8); line-height: 1.7; }
+
+/* =====================================================================
+   GALLERY III — POLAROID WALL
+   ===================================================================== */
+.polaroid-room{ max-width: 1100px; }
+.polaroid-wall{ position: relative; width: 100%; height: 320px; }
+.polaroid{
+  position:absolute;
+  background: var(--ivory);
+  padding: 12px 12px 34px;
+  box-shadow: 0 16px 30px rgba(0,0,0,.45);
+  transition: transform .4s var(--ease-soft), z-index 0s;
+}
+.polaroid:hover{ transform: scale(1.06) rotate(0deg) translateY(-8px); z-index: 10; }
+.polaroid-photo{
+  width: 150px; height: 120px;
+  background: linear-gradient(160deg, #e9e0d2, #d8ccb8);
+  display:flex; align-items:center; justify-content:center;
+  color: #8a7457; font-family: var(--font-ui); font-size: .6rem; letter-spacing:.06em; text-transform:uppercase;
+  text-align:center; padding: .5rem;
+}
+.polaroid-cap{ display:block; text-align:center; margin-top:8px; font-family:'Cormorant Garamond'; font-style:italic; color:#5a4a38; font-size:.85rem; }
+.p1{ top: 0; left: 4%; transform: rotate(-6deg); }
+.p2{ top: 10%; left: 22%; transform: rotate(4deg); }
+.p3{ top: 2%; left: 40%; transform: rotate(-3deg); }
+.p4{ top: 14%; left: 57%; transform: rotate(6deg); }
+.p5{ top: 0%; left: 74%; transform: rotate(-5deg); }
+.p6{ top: 30%; left: 12%; transform: rotate(3deg); }
+.p7{ top: 32%; left: 47%; transform: rotate(-4deg); }
+
+/* =====================================================================
+   GALLERY IV — SILLY ROOM
+   ===================================================================== */
+.silly-room{ max-width: 900px; }
+.silly-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 2.4rem; }
+.silly-card{ display:flex; align-items:center; justify-content:center; }
+.silly-card .frame-placeholder{ border-color: rgba(201,143,151,.55); }
+.tilt-a{ transform: rotate(-3deg); }
+.tilt-b{ transform: rotate(2deg); }
+.tilt-c{ transform: rotate(-1.5deg); }
+.tilt-d{ transform: rotate(3deg); }
+.silly-card:hover{ transform: rotate(0deg) scale(1.04); }
+
+/* =====================================================================
+   GALLERY V — ACROSS THE OCEAN
+   ===================================================================== */
+.ocean-room{ max-width: 720px; }
+.globe-wrap{ width: min(90vw, 500px); margin-bottom: 2rem; }
+.globe-svg{ width:100%; height:auto; overflow: visible; }
+.globe-outline{ fill:none; stroke: rgba(184,147,90,0.35); stroke-width:1; }
+.globe-outline.faint{ stroke: rgba(184,147,90,0.16); }
+.gold-thread{
+  fill:none; stroke: var(--gold-bright); stroke-width:1.6;
+  stroke-dasharray: 6 6;
+  filter: drop-shadow(0 0 4px rgba(228,197,131,.6));
+  animation: thread-flow 3s linear infinite;
+}
+@keyframes thread-flow{ to{ stroke-dashoffset: -24; } }
+.city-dot{ fill: var(--gold-bright); filter: drop-shadow(0 0 6px rgba(228,197,131,.8)); }
+.city-label{ font-family: var(--font-ui); font-size: 13px; fill: var(--champagne); letter-spacing: .05em; }
+
+.ocean-stats{ display:flex; gap: 2.2rem; flex-wrap: wrap; justify-content:center; }
+.stat-block{ display:flex; flex-direction:column; align-items:center; min-width: 130px; }
+.stat-number{ font-family: var(--font-display); font-size: 1.8rem; color: var(--gold-bright); }
+.stat-label{ font-family: var(--font-ui); font-size: .64rem; letter-spacing: .1em; text-transform:uppercase; color: var(--champagne); margin-top:.3rem; }
+.ocean-note{ margin-top: 1.6rem; font-size: .72rem; color: rgba(244,237,228,.4); font-family: var(--font-ui); }
+.ocean-note code{ color: var(--gold); }
+
+/* =====================================================================
+   GALLERY VI — DREAMS
+   ===================================================================== */
+.dreams-room{ max-width: 900px; }
+.star-field{ position: relative; width: min(90vw, 640px); height: 340px; }
+.star{
+  position:absolute; width:6px; height:6px; border-radius:50%;
+  background: var(--warm-white);
+  box-shadow: 0 0 8px rgba(251,247,240,.8);
+  animation: twinkle 3.4s ease-in-out infinite;
+  border:none;
+}
+.star:hover{ transform: scale(2.2); }
+@keyframes twinkle{ 0%,100%{ opacity:.5; } 50%{ opacity:1; } }
+.star-overlay-text{ color: rgba(244,237,228,.85); font-style: italic; line-height: 1.7; font-size: 1.1rem; }
+
+/* =====================================================================
+   GALLERY VII — THE LETTER
+   ===================================================================== */
+.letter-room{ max-width: 640px; }
+.desk-scene{ position: relative; width: 220px; height: 160px; margin-bottom: 1.6rem; }
+.desk-spotlight{
+  position:absolute; top:-60px; left:50%; transform: translateX(-50%);
+  width: 320px; height: 320px; border-radius:50%;
+  background: radial-gradient(circle, rgba(228,197,131,0.14), transparent 65%);
+}
+.envelope{
+  position: relative; width: 200px; height: 130px; margin: 0 auto;
+  cursor: pointer;
+}
+.envelope-back{
+  position:absolute; inset:0; background: linear-gradient(160deg, #e8ddc7, #d6c7a6);
+  box-shadow: 0 20px 40px rgba(0,0,0,.5);
+}
+.envelope-flap{
+  position:absolute; top:0; left:0; right:0; height: 70px;
+  background: linear-gradient(160deg, #cdb888, #b8a074);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 1.1s var(--ease-glide);
+}
+.envelope.open .envelope-flap{ transform: rotateX(150deg); }
+.envelope-seal{
+  position:absolute; top: 42px; left:50%; transform: translateX(-50%);
+  width: 34px; height: 34px; border-radius:50%;
+  background: var(--burgundy);
+  color: var(--gold-bright);
+  display:flex; align-items:center; justify-content:center; font-size: .9rem;
+  box-shadow: 0 4px 8px rgba(0,0,0,.4);
+  transition: opacity .4s ease;
+}
+.envelope.open .envelope-seal{ opacity: 0; }
+.letter-hint{ font-family: var(--font-ui); font-size: .7rem; letter-spacing:.12em; text-transform:uppercase; color: rgba(244,237,228,.5); }
+
+.letter-paper{
+  max-width: 460px; background: linear-gradient(160deg, #f7f1e4, #eee2c9);
+  color: #3a2c1c; padding: 2.4rem 2.2rem; margin-top: 1.6rem;
+  font-family: 'Cormorant Garamond'; font-style: italic; font-size: 1.15rem; line-height: 1.85;
+  box-shadow: 0 30px 60px rgba(0,0,0,.5);
+  opacity: 0; transform: translateY(16px);
+  animation: paper-rise 1.1s var(--ease-soft) forwards;
+}
+@keyframes paper-rise{ to{ opacity:1; transform:none; } }
+
+.letter-ending{ margin-top: 2.4rem; }
+.ending-line{ font-style: italic; font-size: 1.2rem; color: var(--champagne); margin-bottom: 1.8rem; }
+.next-exhibit-btn{
+  background: transparent; border: 1px solid var(--gold); color: var(--champagne);
+  font-family: var(--font-ui); letter-spacing:.16em; text-transform:uppercase; font-size:.74rem;
+  padding: .9rem 2rem; transition: all .4s var(--ease-soft);
+}
+.next-exhibit-btn:hover{ background: var(--gold); color: var(--ink); }
+.coming-soon{ margin-top: 1.4rem; font-family: var(--font-display); font-style: italic; color: var(--gold-bright); }
+.coming-soon-sub{ font-family: var(--font-ui); font-style:normal; letter-spacing:.1em; text-transform:uppercase; font-size:.66rem; color: var(--champagne); margin-top:.4rem; }
+
+/* =====================================================================
+   SECRET ROOM
+   ===================================================================== */
+.room-secret{ display: none; }
+.room-secret.unlocked{ display: inline-block; }
+.secret-room{ max-width: 700px; }
+.secret-scene{ display:flex; align-items:flex-end; gap: 2rem; margin-bottom: 2.4rem; }
+.secret-chair{
+  width: 60px; height: 90px;
+  background: linear-gradient(160deg, #4a2a18, #2a1810);
+  border: 1px solid rgba(184,147,90,.4);
+  border-radius: 6px 6px 0 0;
+}
+.secret-table{ display:flex; gap: 1rem; align-items:flex-end; }
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 720px){
+  .reasons-grid{ grid-template-columns: repeat(2, 1fr); }
+  .silly-grid{ grid-template-columns: 1fr; }
+  .gallery-nav{ display:none; }
+  .museum-title{ font-size: 2.6rem; }
+  .timeline{ flex-direction: column; align-items:center; }
+  .polaroid-wall{ height: 640px; }
+  .p1{ top:0; left:6%; } .p2{ top:16%; left:40%; } .p3{ top:32%; left:8%; }
+  .p4{ top:48%; left:42%; } .p5{ top:0%; left:70%; } .p6{ top:64%; left:14%; } .p7{ top:80%; left:44%; }
+}

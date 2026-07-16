@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Museum of Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ AMBIENT AUDIO ============ -->
+<audio id="museum-ambience" loop preload="none">
+  <source src="Golden Brown (slowed Instrumental ver.) - Cure Spicy.mp3" type="audio/mpeg">
+</audio>
+<button id="audio-toggle" class="audio-toggle" aria-label="Toggle museum ambience">
+  <span class="audio-icon">&#9835;</span>
+  <span class="audio-label">Play Museum Ambience</span>
+</button>
+
+<!-- ============ DUST / PARTICLE LAYER (global) ============ -->
+<canvas id="dust-canvas" aria-hidden="true"></canvas>
+
+<!-- ============ GALLERY NAV (dots + labels, appears after entry) ============ -->
+<nav id="gallery-nav" class="gallery-nav" aria-label="Museum wing navigation">
+  <ul>
+    <li data-room="entrance"><span class="nav-dot"></span><span class="nav-label">Entrance</span></li>
+    <li data-room="beginning"><span class="nav-dot"></span><span class="nav-label">The Beginning</span></li>
+    <li data-room="reasons"><span class="nav-dot"></span><span class="nav-label">Things I Love</span></li>
+    <li data-room="memories"><span class="nav-dot"></span><span class="nav-label">Our Memories</span></li>
+    <li data-room="silly"><span class="nav-dot"></span><span class="nav-label">The Silly Room</span></li>
+    <li data-room="ocean"><span class="nav-dot"></span><span class="nav-label">Across the Ocean</span></li>
+    <li data-room="dreams"><span class="nav-dot"></span><span class="nav-label">Dreams</span></li>
+    <li data-room="letter"><span class="nav-dot"></span><span class="nav-label">The Letter</span></li>
+  </ul>
+</nav>
+
+<!-- owl counter -->
+<div id="owl-counter" class="owl-counter" hidden>
+  <span class="owl-icon">&#127760;</span> <span id="owl-count-text">0 / 7 owls found</span>
+</div>
+
+<!-- ============ THE WORLD (all rooms live here, camera moves this) ============ -->
+<main id="world">
+
+  <!-- ---------- ROOM 0: LANDING / ENTRANCE ---------- -->
+  <section class="room" id="room-entrance" data-room="entrance">
+    <div class="spotlight-veil"></div>
+    <div class="entrance-particles"></div>
+
+    <div class="entrance-content">
+      <p class="eyebrow">An exhibition, one visitor only</p>
+      <h1 class="museum-title">THE&nbsp;MUSEUM<br>OF&nbsp;US</h1>
+      <p class="curator-line">Curated by Daksh &middot; For Kiara</p>
+      <p class="entrance-quote">"A collection of memories that quietly became my favorite place."</p>
+
+      <div class="museum-doors" id="museum-doors">
+        <div class="door door-left"><div class="door-handle"></div></div>
+        <div class="door door-right"><div class="door-handle"></div></div>
+        <div class="door-frame-glow"></div>
+      </div>
+
+      <button class="begin-tour-btn" id="begin-tour-btn">Begin the Tour</button>
+    </div>
+
+    <!-- easter egg: owl on a beam above the doors -->
+    <button class="owl-egg" data-owl="1" aria-label="A small carved owl watches from above">
+      <svg viewBox="0 0 40 40" class="owl-svg"><g><ellipse cx="20" cy="24" rx="12" ry="14" fill="currentColor"/><circle cx="14" cy="18" r="5" fill="#1b1310"/><circle cx="26" cy="18" r="5" fill="#1b1310"/><circle cx="14" cy="18" r="2" fill="#d9c7a3"/><circle cx="26" cy="18" r="2" fill="#d9c7a3"/><path d="M20 20 L17 26 L23 26 Z" fill="#b8935a"/></g></svg>
+    </button>
+  </section>
+
+  <!-- ---------- ROOM 1: THE BEGINNING ---------- -->
+  <section class="room" id="room-beginning" data-room="beginning">
+    <div class="room-backdrop wall-a"></div>
+    <div class="gallery-plaque"><span class="plaque-number">I</span><span class="plaque-title">The Beginning</span></div>
+
+    <div class="room-inner timeline-room">
+      <p class="room-intro">Every collection starts with a single acquisition. Ours began quietly &mdash; two strangers, an ordinary evening, and a conversation that didn't end.</p>
+
+      <ol class="timeline">
+        <li class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-card">
+            <span class="timeline-label">Exhibit I &middot; First Words</span>
+            <div class="frame-placeholder small">
+              <img src="First chat.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-card">
+            <span class="timeline-label">Exhibit II &middot; First Voice</span>
+            <div class="frame-placeholder small voice-frame"><span>For the future</span><div class="waveform"></div></div>
+            <p class="timeline-caption">The first time a voice replaced text.</p>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-card">
+            <span class="timeline-label">Exhibit III &middot; First Date</span>
+            <div class="frame-placeholder small">
+              <img src="first date(song sharing).jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <p class="timeline-caption">The evening the exhibit truly began.</p>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-card">
+            <span class="timeline-label">Exhibit IV &middot; Today</span>
+            <div class="frame-placeholder small">
+               <img src="Recent memory.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <p class="timeline-caption">Still being written. Still my favorite wing.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <button class="owl-egg" data-owl="2" aria-label="An owl carved into the bookshelf">
+      <svg viewBox="0 0 40 40" class="owl-svg"><g><ellipse cx="20" cy="24" rx="12" ry="14" fill="currentColor"/><circle cx="14" cy="18" r="5" fill="#1b1310"/><circle cx="26" cy="18" r="5" fill="#1b1310"/><circle cx="14" cy="18" r="2" fill="#d9c7a3"/><circle cx="26" cy="18" r="2" fill="#d9c7a3"/><path d="M20 20 L17 26 L23 26 Z" fill="#b8935a"/></g></svg>
+    </button>
+    <div class="sleeping-cat" data-cat aria-hidden="true" title="a cat sleeps here">
+      <svg viewBox="0 0 60 36"><ellipse cx="28" cy="24" rx="24" ry="11" fill="currentColor"/><path class="cat-tail" d="M50 26 Q62 22 56 10" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="12" cy="15" rx="8" ry="7" fill="currentColor"/><path d="M6 10 L4 2 L11 8 Z" fill="currentColor"/><path d="M18 10 L21 2 L15 8 Z" fill="currentColor"/></svg>
+    </div>
+  </section>
+
+  <!-- ---------- ROOM 2: THINGS I LOVE ABOUT YOU ---------- -->
+  <section class="room" id="room-reasons" data-room="reasons">
+    <div class="room-backdrop wall-b"></div>
+    <div class="gallery-plaque"><span class="plaque-number">II</span><span class="plaque-title">Things I Love About You</span></div>
+
+    <div class="room-inner reasons-room">
+      <p class="room-intro">A wing of small, permanent exhibits. Each frame holds one reason &mdash;</p>
+      <div class="reasons-grid">
+        <button class="reason-frame" data-reason="1">
+          <span class="reason-number">01</span>
+          <span class="reason-title">The way you listen</span>
+        </button>
+        <button class="reason-frame" data-reason="2">
+          <span class="reason-number">02</span>
+          <span class="reason-title">Your laugh, unfiltered</span>
+        </button>
+        <button class="reason-frame" data-reason="3">
+          <span class="reason-number">03</span>
+          <span class="reason-title">How gently you care</span>
+        </button>
+        <button class="reason-frame" data-reason="4">
+          <span class="reason-number">04</span>
+          <span class="reason-title">Your quiet strength</span>
+        </button>
+        <button class="reason-frame" data-reason="5">
+          <span class="reason-number">05</span>
+          <span class="reason-title">The way home follows you</span>
+        </button>
+        <button class="reason-frame" data-reason="6">
+          <span class="reason-number">06</span>
+          <span class="reason-title">Every ordinary Tuesday</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- expanded reason overlay -->
+    <div class="reason-overlay" id="reason-overlay">
+      <div class="reason-overlay-card">
+        <button class="reason-close" id="reason-close" aria-label="Close">&times;</button>
+        <span class="reason-overlay-number" id="reason-overlay-number">01</span>
+        <h3 class="reason-overlay-title" id="reason-overlay-title">The way you listen</h3>
+        <p class="reason-overlay-text" id="reason-overlay-text">Some placeholder museum-plaque prose describing this reason in full &mdash; replace with your own words whenever you like.</p>
+      </div>
+    </div>
+
+    <button class="owl-egg" data-owl="3" aria-label="An owl painted into a frame corner">
+      <svg viewBox="0 0 40 40" class="owl-svg"><g><ellipse cx="20" cy="24" rx="12" ry="14" fill="currentColor"/><circle cx="14" cy="18" r="5" fill="#1b1310"/><circle cx="26" cy="18" r="5" fill="#1b1310"/><circle cx="14" cy="18" r="2" fill="#d9c7a3"/><circle cx="26" cy="18" r="2" fill="#d9c7a3"/><path d="M20 20 L17 26 L23 26 Z" fill="#b8935a"/></g></svg>
+    </button>
+  </section>
+
+  <!-- ---------- ROOM 3: OUR MEMORIES (Polaroid wall) ---------- -->
+  <section class="room" id="room-memories" data-room="memories">
+    <div class="room-backdrop wall-c"></div>
+    <div class="gallery-plaque"><span class="plaque-number">III</span><span class="plaque-title">Our Memories</span></div>
+
+    <div class="room-inner polaroid-room">
+      <p class="room-intro">The permanent collection. Overlapping, imperfect, ours.</p>
+      <div class="polaroid-wall">
+        <div class="polaroid p1">
+          <div class="polaroid-photo">
+            <img src="eyes.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+          </div><span class="polaroid-cap">my ocean</span></div>
+        <div class="polaroid p2"><div class="polaroid-photo">
+            <img src="First dm.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+          </div><span class="polaroid-cap">that text</span></div>
+        <div class="polaroid p3"><div class="polaroid-photo">
+            <img src="Crack in my shyness.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+          </div><span class="polaroid-cap">overcoming my shyness</span></div>
+        <div class="polaroid p4"><div class="polaroid-photo">
+            <img src="late night.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+          </div><span class="polaroid-cap">late night</span></div>
+        <div class="polaroid p5"><div class="polaroid-photo">
+            <img src="Intellectual talks.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+          </div><span class="polaroid-cap">Those talks</span></div>
+        <div class="polaroid p6"><div class="polaroid-photo">
+            <img src="Butterfly effect.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+          </div><span class="polaroid-cap">butterfly effect</span></div>
+        <div class="polaroid p7"><div class="polaroid-photo">
+            <img src="Beginning of something new.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+          </div><span class="polaroid-cap">Beginning of something new</span></div>
+      </div>
+    </div>
+
+    <div class="sleeping-cat" data-cat aria-hidden="true" title="a cat sleeps here">
+      <svg viewBox="0 0 60 36"><ellipse cx="28" cy="24" rx="24" ry="11" fill="currentColor"/><path class="cat-tail" d="M50 26 Q62 22 56 10" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="12" cy="15" rx="8" ry="7" fill="currentColor"/><path d="M6 10 L4 2 L11 8 Z" fill="currentColor"/><path d="M18 10 L21 2 L15 8 Z" fill="currentColor"/></svg>
+    </div>
+    <button class="owl-egg" data-owl="4" aria-label="An owl perched on the window ledge">
+      <svg viewBox="0 0 40 40" class="owl-svg"><g><ellipse cx="20" cy="24" rx="12" ry="14" fill="currentColor"/><circle cx="14" cy="18" r="5" fill="#1b1310"/><circle cx="26" cy="18" r="5" fill="#1b1310"/><circle cx="14" cy="18" r="2" fill="#d9c7a3"/><circle cx="26" cy="18" r="2" fill="#d9c7a3"/><path d="M20 20 L17 26 L23 26 Z" fill="#b8935a"/></g></svg>
+    </button>
+  </section>
+
+  <!-- ---------- ROOM 4: THE SILLY ROOM ---------- -->
+  <section class="room" id="room-silly" data-room="silly">
+    <div class="room-backdrop wall-d"></div>
+    <div class="gallery-plaque plaque-playful"><span class="plaque-number">IV</span><span class="plaque-title">The Silly Room</span></div>
+
+    <div class="room-inner silly-room">
+      <p class="room-intro playful">Not every exhibit needs to be solemn. This wing is for the jokes, the chaos, and the screenshots we said we'd delete.</p>
+      <div class="silly-grid">
+        <div class="silly-card tilt-a"><div class="frame-placeholder">
+              <img src="Screenshot_2026-07-16-14-30-54-02_1c337646f29875672b5a61192b9010f9.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+           </div></div>
+        <div class="silly-card tilt-b"><div class="frame-placeholder"><span>I wont let you bob me</span></div></div>
+        <div class="silly-card tilt-c"><div class="frame-placeholder">
+              <img src="IMG20260709144117_BURST000_COVER.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            </div></div></div>
+        <div class="silly-card tilt-d"><div class="frame-placeholder">
+              <img src="IMG_20260712_133637_707.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            </div></div></div></div>
+      </div>
+    </div>
+
+    <button class="owl-egg owl-egg-silly" data-owl="5" aria-label="An owl wearing a party hat, if you look closely">
+      <svg viewBox="0 0 40 40" class="owl-svg"><g><ellipse cx="20" cy="24" rx="12" ry="14" fill="currentColor"/><circle cx="14" cy="18" r="5" fill="#1b1310"/><circle cx="26" cy="18" r="5" fill="#1b1310"/><circle cx="14" cy="18" r="2" fill="#d9c7a3"/><circle cx="26" cy="18" r="2" fill="#d9c7a3"/><path d="M20 20 L17 26 L23 26 Z" fill="#b8935a"/></g></svg>
+    </button>
+  </section>
+
+  <!-- ---------- ROOM 5: ACROSS THE OCEAN ---------- -->
+  <section class="room" id="room-ocean" data-room="ocean">
+    <div class="room-backdrop wall-e"></div>
+    <div class="gallery-plaque"><span class="plaque-number">V</span><span class="plaque-title">Across the Ocean</span></div>
+
+    <div class="room-inner ocean-room">
+      <p class="room-intro">Two dots on a globe, one gold thread between them.</p>
+
+      <div class="globe-wrap">
+        <svg viewBox="0 0 500 300" class="globe-svg">
+          <ellipse cx="250" cy="150" rx="180" ry="120" class="globe-outline"/>
+          <ellipse cx="250" cy="150" rx="140" ry="120" class="globe-outline faint"/>
+          <ellipse cx="250" cy="150" rx="90" ry="120" class="globe-outline faint"/>
+          <ellipse cx="250" cy="80" rx="180" ry="30" class="globe-outline faint"/>
+          <ellipse cx="250" cy="220" rx="180" ry="30" class="globe-outline faint"/>
+          <path id="thread-path" d="M 150 130 Q 250 40 380 160" class="gold-thread"/>
+          <circle cx="150" cy="130" r="6" class="city-dot"/>
+          <circle cx="380" cy="160" r="6" class="city-dot"/>
+          <text x="120" y="110" class="city-label">Goa</text>
+          <text x="360" y="185" class="city-label">Akron</text>
+        </svg>
+      </div>
+
+      <div class="ocean-stats">
+        <div class="stat-block"><span class="stat-number" id="stat-distance">8,000+</span><span class="stat-label">Miles Between Us</span></div>
+        <div class="stat-block"><span class="stat-number" id="stat-days">18</span><span class="stat-label">Days Together</span></div>
+        <div class="stat-block"><span class="stat-number">Countless</span><span class="stat-label">Messages Sent</span></div>
+        <div class="stat-block"><span class="stat-number">Countless</span><span class="stat-label">Laughs</span></div>
+      </div>
+      
+    </div>
+  </section>
+
+  <!-- ---------- ROOM 6: DREAMS ---------- -->
+  <section class="room" id="room-dreams" data-room="dreams">
+    <div class="room-backdrop wall-night"></div>
+    <div class="gallery-plaque plaque-night"><span class="plaque-number">VI</span><span class="plaque-title">Dreams</span></div>
+
+    <div class="room-inner dreams-room">
+      <p class="room-intro night">A quiet gallery. To make our love shine like these stars.</p>
+      <div class="star-field" id="star-field">
+        <!-- stars injected by JS -->
+      </div>
+    </div>
+
+    <div class="star-overlay" id="star-overlay">
+      <div class="star-overlay-card">
+        <button class="reason-close" id="star-close" aria-label="Close">&times;</button>
+        <p class="star-overlay-text" id="star-overlay-text"></p>
+      </div>
+    </div>
+
+    <button class="owl-egg" data-owl="6" aria-label="An owl silhouetted against the stars">
+      <svg viewBox="0 0 40 40" class="owl-svg"><g><ellipse cx="20" cy="24" rx="12" ry="14" fill="currentColor"/><circle cx="14" cy="18" r="5" fill="#1b1310"/><circle cx="26" cy="18" r="5" fill="#1b1310"/><circle cx="14" cy="18" r="2" fill="#d9c7a3"/><circle cx="26" cy="18" r="2" fill="#d9c7a3"/><path d="M20 20 L17 26 L23 26 Z" fill="#b8935a"/></g></svg>
+    </button>
+  </section>
+
+  <!-- ---------- ROOM 7: THE LETTER ---------- -->
+  <section class="room" id="room-letter" data-room="letter">
+    <div class="room-backdrop wall-letter"></div>
+    <div class="gallery-plaque"><span class="plaque-number">VII</span><span class="plaque-title">The Letter</span></div>
+
+    <div class="room-inner letter-room">
+      <div class="desk-scene">
+        <div class="desk-spotlight"></div>
+        <div class="envelope" id="envelope">
+          <div class="envelope-back"></div>
+          <div class="envelope-flap"></div>
+          <div class="envelope-seal">&#10047;</div>
+        </div>
+      </div>
+      <p class="letter-hint" id="letter-hint">Click the envelope</p>
+
+      <div class="letter-paper" id="letter-paper" hidden>
+        <p>My dearest Kiara,</p>
+        <p>Were I asked what first ensnared my heart, I could scarce give but one answer. Was it thine emerald eyes, wherein I fear I could gladly lose myself for all eternity? Was it thy smile, which seemeth to banish the gloomiest of days? Or was it thy quick wit and gentle tongue, which render even the simplest discourse a treasure?
+
+Thou possessest a kindness so quiet that it asketh for no applause, yet it hath wrought more upon my soul than any grand display ever could.
+
+If love be measured by admiration, then mine is without measure. For with each passing day, I find myself esteeming thee not merely for thy beauty, but for the rare and gracious soul that dwelleth beneath it.
+
+Should fate ever prove merciful, I would count it my greatest honour to walk beside thee. &mdash;</p>
+        <p>&mdash; Ever thine,
+          Daksh</p>
+      </div>
+
+      <div class="letter-ending" id="letter-ending" hidden>
+        <p class="ending-line">"The exhibition isn't finished.<br>We're still creating it together."</p>
+        <button class="next-exhibit-btn" id="next-exhibit-btn">The Next Exhibit</button>
+        <div class="coming-soon" id="coming-soon" hidden>
+          <p>Coming Soon</p>
+          <p class="coming-soon-sub">Written by Daksh &amp; Kiara</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="owl-egg" data-owl="7" aria-label="A final owl, resting near the desk lamp">
+      <svg viewBox="0 0 40 40" class="owl-svg"><g><ellipse cx="20" cy="24" rx="12" ry="14" fill="currentColor"/><circle cx="14" cy="18" r="5" fill="#1b1310"/><circle cx="26" cy="18" r="5" fill="#1b1310"/><circle cx="14" cy="18" r="2" fill="#d9c7a3"/><circle cx="26" cy="18" r="2" fill="#d9c7a3"/><path d="M20 20 L17 26 L23 26 Z" fill="#b8935a"/></g></svg>
+    </button>
+  </section>
+
+  <!-- ---------- ROOM 8: SECRET ROOM (unlocked after 7 owls) ---------- -->
+  <section class="room room-secret" id="room-secret" data-room="secret">
+    <div class="room-backdrop wall-secret"></div>
+    <div class="gallery-plaque plaque-secret"><span class="plaque-number">VIII</span><span class="plaque-title">A Room Only You Found</span></div>
+
+    <div class="room-inner secret-room">
+      <p class="room-intro secret-intro">You noticed every quiet thing in this museum. So here's the quietest room of all.</p>
+      <div class="secret-scene">
+        <div class="secret-chair"></div>
+        <div class="secret-table">
+          <div class="frame-placeholder small"><span>Insert Final Photo</span></div>
+          <div class="frame-placeholder small video-frame"><span>Insert Final Video</span></div>
+          <div class="frame-placeholder small voice-frame"><span>Insert Final Voice Note</span><div class="waveform"></div></div>
+        </div>
+      </div>
+      <div class="frame-placeholder final-message"><span>Insert Final Handwritten Message</span></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ NAVIGATION ARROWS ============ -->
+<button class="nav-arrow nav-arrow-prev" id="nav-prev" aria-label="Previous gallery" hidden>&#8249;</button>
+<button class="nav-arrow nav-arrow-next" id="nav-next" aria-label="Next gallery" hidden>&#8250;</button>
+
+<!-- ============ CAMERA WALK TRANSITION OVERLAY ============ -->
+<div class="camera-transition" id="camera-transition"></div>
+
+<script src="main.js"></script>
+</body>
+</html>
